@@ -69,6 +69,7 @@ body:has(.workshop-dialog[open]) { overflow: hidden; }
 .custom-instructions-actions button { background: #1a696a; color: white; cursor: pointer; }
 .custom-instructions-actions button:disabled { opacity: .55; cursor: wait; }
 .custom-instructions-actions a { background: white; color: #1a696a; text-decoration: none; }
+.custom-instructions-actions a[aria-current="page"] { background: #e2efea; box-shadow: inset 0 0 0 1px #1a696a; }
 .custom-instructions-actions [role="status"] { flex-basis: 100%; color: #1a696a; line-height: 1.5; }
 .custom-instructions-actions [role="status"]:empty { display: none; }
 .custom-instructions-text { box-sizing: border-box; width: 100%; max-height: 65dvh; overflow: auto; margin: 0; padding: 16px; border: 1px solid #d8deda; border-radius: 8px; background: white; white-space: pre-wrap; overflow-wrap: anywhere; font: 1rem/1.75 ui-monospace, 'Microsoft JhengHei', monospace; tab-size: 2; }

@@ -14,16 +14,48 @@ const sections = [
   ]},
   { title: '第二小時｜Codex 代理實作', items: [
     ['07', '下載與登入', [['官方下載', '25-official-download'], ['安裝與登入', '26-install-signin'], ['介面導覽', '27-interface-tour'], ['模式辨識', '28-mode-identification'], ['開啟資料夾', '29-open-folder'], ['權限與安全', '30-permissions-safety']]],
-    ['08', 'Agent 與額度', ['本機檔案操作', '任務自主執行', '額度檢視', 'Agent.md設定', ['先規劃再執行', '16-agent-permissions']]],
+    ['08', 'Agent 與額度', ['本機檔案操作', '任務自主執行', '額度檢視', { href: '#workshop-agents', label: 'AGENTS.md 設定' }, ['先規劃再執行', '16-agent-permissions']]],
     ['09', '專案與工作流', [['工作流', '06-workflow'], '專案設定', ['需求工程', '07-requirements-agent'], ['需求規格', '08-specification'], ['驗收', '09-acceptance'], ['迭代與修正', '10-iteration']]],
     ['10', '單機網頁實作', [['說明實作範圍', '17-local-web-scope'], '參考範例', ['實作題目', '18-practice-topics'], '操作示範及練習', '如何檢查成果']],
     ['11', '討論與修正', [{ board: true, label: '收集教師操作上的疑問和困難' }, '回答疑問', '完美收尾']],
   ]},
 ]
 const imageUrl = (id, format = 'png') => `${import.meta.env.BASE_URL}workshop/images/${id}.${format}`
+const agentVersions = [
+  { hash: '#workshop-agents', label: '英文原文（AGENTS.md）' },
+  { hash: '#workshop-agents-cn', label: '中文參考（AGENTS_CN.md）' },
+]
+const agentInstructions = {
+  title: 'Codex 通用指令檔案（AGENTS.md）',
+  description: 'AGENTS.md 是提供 Codex 讀取的工作規範檔案，可用來設定共通的工作原則。你可以複製內容或下載檔案，再依自己的需求調整。',
+  note: '下載後，請保留檔名 AGENTS.md，並依 Codex 的指令檔載入方式放置於適當位置。',
+  versions: agentVersions,
+}
+const instructionPages = {
+  '#workshop-instructions': {},
+  '#workshop-agents': {
+    ...agentInstructions,
+    pageId: 'workshop-agents',
+    fileName: 'AGENTS.md?v=ad9752fa',
+    downloadName: 'AGENTS.md',
+    downloadLabel: '下載 AGENTS.md',
+    contentLabel: '完整 AGENTS.md 原文',
+  },
+  '#workshop-agents-cn': {
+    ...agentInstructions,
+    title: 'Codex 通用指令檔案（中文參考）',
+    pageId: 'workshop-agents-cn',
+    fileName: 'AGENTS_CN.md?v=04363769',
+    downloadName: 'AGENTS_CN.md',
+    downloadLabel: '下載 AGENTS_CN.md',
+    contentLabel: '完整 AGENTS_CN.md 中文參考',
+    note: '中文檔案供對照參考；實際使用請下載英文原文，保留檔名 AGENTS.md，並依 Codex 的指令檔載入方式放置於適當位置。',
+  },
+}
 
 export default function Workshop({ onBack }) {
-  const [instructionsOpen, setInstructionsOpen] = useState(() => location.hash === '#workshop-instructions')
+  const [instructionsHash, setInstructionsHash] = useState(() => location.hash)
+  const instructionsOpen = Object.hasOwn(instructionPages, instructionsHash)
   const [image, setImage] = useState(null)
   const [boardOpen, setBoardOpen] = useState(false)
   const [preview, setPreview] = useState(null)
@@ -32,7 +64,7 @@ export default function Workshop({ onBack }) {
 
   useEffect(() => {
     const syncInstructions = () => {
-      setInstructionsOpen(location.hash === '#workshop-instructions')
+      setInstructionsHash(location.hash)
       setPreview(null)
     }
     window.addEventListener('hashchange', syncInstructions)
@@ -41,7 +73,7 @@ export default function Workshop({ onBack }) {
 
   useEffect(() => {
     if (instructionsOpen) window.scrollTo(0, 0)
-  }, [instructionsOpen])
+  }, [instructionsOpen, instructionsHash])
 
   useEffect(() => {
     if (location.hash === '#workshop-examples') document.getElementById('workshop-examples')?.scrollIntoView()
@@ -83,7 +115,7 @@ export default function Workshop({ onBack }) {
     trigger.current?.focus({ preventScroll: true })
   }
 
-  if (instructionsOpen) return <CustomInstructions />
+  if (instructionsOpen) return <CustomInstructions key={instructionsHash} {...instructionPages[instructionsHash]} />
 
   return <main className="workshop" id="workshop-top">
     <div className="workshop-inner">
@@ -100,6 +132,7 @@ export default function Workshop({ onBack }) {
           <div className="workshop-row-heading"><span>{number}</span><h3>{title}</h3></div>
           <ul>{entries.map(entry => {
             if (typeof entry === 'string') return <li key={entry}>{entry}</li>
+            if (entry.href) return <li key={entry.href}><a className="workshop-ref-link" href={entry.href}>{entry.label}</a></li>
             if (entry.instructions) return <li key="custom-instructions"><a className="workshop-ref-link" href="#workshop-instructions">{entry.label}</a></li>
             if (entry.board) return <li key={entry.label}><button className="workshop-image-link" aria-expanded={boardOpen} aria-controls="workshop-questions" onClick={() => setBoardOpen(open => !open)}>{entry.label} <span>留言板</span></button></li>
             return <li key={entry[1]}><button className="workshop-image-link" aria-haspopup="dialog"

@@ -1,2 +1,4 @@
 * text=auto eol=lf
 public/workshop/files/general-custom-instructions.txt -text whitespace=cr-at-eol
+public/workshop/files/AGENTS.md -text whitespace=cr-at-eol
+public/workshop/files/AGENTS_CN.md -text whitespace=cr-at-eol
